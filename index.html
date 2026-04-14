@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS QA Tools</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface2: #f2f1ee;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a1a;
+    --muted: #666;
+    --hint: #999;
+    --green-bg: #e6f4ea;
+    --green-text: #1a5c2a;
+    --purple-bg: #eeecfd;
+    --purple-text: #3d2f9e;
+    --amber-bg: #fef3e2;
+    --amber-text: #7a4800;
+    --teal-bg: #e2f4f0;
+    --teal-text: #0a5246;
+    --red-bg: #fdecea;
+    --red-text: #8b1f1f;
+    --accent: #2563eb;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --mono: 'JetBrains Mono', 'Fira Mono', 'Consolas', monospace;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  header span {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 16px 24px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .tab {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    border-radius: 6px 6px 0 0;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .pane { display: none; padding: 24px; max-width: 860px; margin: 0 auto; }
+  .pane.active { display: block; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--hint);
+    margin: 24px 0 10px;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  .mini-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .b-pad   { background: var(--teal-bg);   color: var(--teal-text); }
+  .b-font  { background: var(--purple-bg); color: var(--purple-text); }
+  .b-col   { background: var(--amber-bg);  color: var(--amber-text); }
+  .b-inh   { background: var(--surface2);  color: var(--muted); }
+
+  .mini-card h3 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .step {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  .step .n {
+    font-weight: 600;
+    color: var(--text);
+    flex-shrink: 0;
+    width: 16px;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--text);
+  }
+
+  .shortcut-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 16px;
+  }
+
+  .shortcut-row:last-child { border-bottom: none; }
+
+  .shortcut-row .lbl { color: var(--muted); }
+
+  .key {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    padding: 3px 8px;
+    color: var(--text);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .meaning-row {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    align-items: flex-start;
+  }
+
+  .meaning-row:last-child { border-bottom: none; }
+  .meaning-row .term { font-weight: 600; color: var(--text); min-width: 140px; flex-shrink: 0; font-family: var(--mono); font-size: 12px; }
+  .meaning-row .def { color: var(--muted); line-height: 1.5; }
+
+  .field-group { margin-bottom: 14px; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .field-label .tip {
+    font-weight: 400;
+    color: var(--hint);
+    font-size: 11px;
+  }
+
+  input[type=text], select, textarea {
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 13px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    background: var(--surface);
+    color: var(--text);
+    appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type=text]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+
+  textarea { min-height: 60px; resize: vertical; line-height: 1.5; }
+
+  .btn-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn:hover { background: var(--surface2); }
+
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .btn.primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+
+  .btn.ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+  .btn.ghost:hover { background: var(--surface2); color: var(--text); }
+
+  .output-wrap {
+    display: none;
+    margin-top: 16px;
+  }
+
+  .output-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .output-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .copied-msg {
+    font-size: 12px;
+    color: var(--green-text);
+    font-weight: 500;
+    display: none;
+  }
+
+  .tip-box {
+    background: var(--amber-bg);
+    border: 1px solid rgba(122,72,0,0.15);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--amber-text);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CSS QA Tools</h1>
+  <span>DenGro UI redesign</span>
+</header>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('cheat', this)">Cheat sheet</button>
+  <button class="tab" onclick="switchTab('bug', this)">Bug template</button>
+</div>
+
+<div id="pane-cheat" class="pane active">
+
+  <p class="section-label">Open DevTools</p>
+  <div class="card">
+    <div class="shortcut-row"><span class="lbl">Open DevTools</span><span class="key">F12</span></div>
+    <div class="shortcut-row"><span class="lbl">Inspect an element</span><span class="key">Right-click → Inspect</span></div>
+    <div class="shortcut-row"><span class="lbl">Filter in Computed tab</span><span class="key">Type in the filter box at the top</span></div>
+    <div class="shortcut-row"><span class="lbl">See who owns a value</span><span class="key">Click the arrow next to the value</span></div>
+    <div class="shortcut-row"><span class="lbl">See spacing on the page</span><span class="key">Layout tab → hover over box model</span></div>
+    <div class="shortcut-row"><span class="lbl">Pick a colour from the page</span><span class="key">ColorZilla extension → eyedropper</span></div>
+  </div>
+
+  <p class="section-label">What to do for each issue type</p>
+  <div class="two-col">
+    <div class="mini-card">
+      <span class="badge b-pad">Padding</span>
+      <h3>Spacing looks wrong</h3>
+      <div class="step"><span class="n">1</span>Right-click the element → Inspect</div>
+      <div class="step"><span class="n">2</span>Go to the Layout tab</div>
+      <div class="step"><span class="n">3</span>Check the green ring — four numbers, one per side</div>
+      <div class="step"><span class="n">4</span>If numbers look right but still wrong, click the parent element and check its box model too</div>
+    </div>
+    <div class="mini-card">
+      <span class="badge b-font">Font size</span>
+      <h3>Text is the wrong size</h3>
+      <div class="step"><span class="n">1</span>Inspect the text element</div>
+      <div class="step"><span class="n">2</span>Computed tab → type <code>font-size</code> in filter</div>
+      <div class="step"><span class="n">3</span>Click the arrow next to the value</div>
+      <div class="step"><span class="n">4</span>Note the selector shown — that's where it's coming from</div>
+    </div>
+    <div class="mini-card">
+      <span class="badge b-col">Colour</span>
+      <h3>Colour looks off</h3>
+      <div class="step"><span class="n">1</span>Use ColorZilla eyedropper on the live page</div>
+      <div class="step"><span class="n">2</span>Eyedrop the design screenshot</div>
+      <div class="step"><span class="n">3</span>Compare the two hex values</div>
+      <div class="step"><span class="n">4</span>Any difference — even tiny — is a bug worth logging</div>
+    </div>
+    <div class="mini-card">
+      <span class="badge b-inh">Inherited value</span>
+      <h3>Value coming from a parent</h3>
+      <div class="step"><span class="n">1</span>In Computed, click the arrow to expand</div>
+      <div class="step"><span class="n">2</span>Look for "Parent match" label</div>
+      <div class="step"><span class="n">3</span>Note the selector — e.g. <code>.card</code> or <code>body</code></div>
+      <div class="step"><span class="n">4</span>Include that selector in your bug report</div>
+    </div>
+  </div>
+
+  <p class="section-label">What the Computed tab labels mean</p>
+  <div class="card">
+    <div class="meaning-row"><span class="term">Best match</span><span class="def">The class directly on this element that's setting the value</span></div>
+    <div class="meaning-row"><span class="term">Parent match</span><span class="def">Value is coming from a parent container above — not this element itself</span></div>
+    <div class="meaning-row"><span class="term">Strikethrough</span><span class="def">Was set but then overridden by something else — ignore it</span></div>
+    <div class="meaning-row"><span class="term">var(--ts-...)</span><span class="def">A design token variable — note the variable name in your bug, that's what the dev needs to change</span></div>
+    <div class="meaning-row"><span class="term">rgb() vs #hex</span><span class="def">Same colour, different format — browser always shows rgb. Use ColorZilla to get hex for comparing to design</span></div>
+  </div>
+
+  <p class="section-label">Box model quick ref</p>
+  <div class="card">
+    <div class="meaning-row"><span class="term">Blue (centre)</span><span class="def">The actual content — text, image, etc.</span></div>
+    <div class="meaning-row"><span class="term">Green ring</span><span class="def">Padding — space inside the element</span></div>
+    <div class="meaning-row"><span class="term">Orange ring</span><span class="def">Margin — space outside the element, pushing other things away</span></div>
+    <div class="meaning-row"><span class="term">Yellow ring</span><span class="def">Border — the visible edge of the element</span></div>
+  </div>
+
+</div>
+
+<div id="pane-bug" class="pane">
+
+  <div class="tip-box">Fill in what you found in DevTools — the report generates below, ready to copy into Jira.</div>
+
+  <div class="card">
+    <div class="two-col">
+      <div class="field-group">
+        <div class="field-label">Issue type <span class="tip">what kind of bug</span></div>
+        <select id="f-type">
+          <option>Padding</option>
+          <option>Font size</option>
+          <option>Colour</option>
+          <option>Font weight</option>
+          <option>Border radius</option>
+          <option>Margin</option>
+          <option>Gap / spacing</option>
+          <option>Line height</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Page / area <span class="tip">where you found it</span></div>
+        <input type="text" id="f-page" placeholder="e.g. /leads — enquiry card">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Element / component <span class="tip">what you right-clicked</span></div>
+      <input type="text" id="f-element" placeholder="e.g. primary CTA button, lead card header, body text label">
+    </div>
+
+    <div class="two-col">
+      <div class="field-group">
+        <div class="field-label">Expected <span class="tip">from the design</span></div>
+        <input type="text" id="f-expected" placeholder="e.g. 16px  /  #1A73E8  /  10px 20px">
+      </div>
+      <div class="field-group">
+        <div class="field-label">Actual <span class="tip">from DevTools Computed</span></div>
+        <input type="text" id="f-actual" placeholder="e.g. 14px  /  #1E6FD9  /  8px 16px">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Source <span class="tip">optional — selector or variable responsible</span></div>
+      <input type="text" id="f-source" placeholder="e.g. inherited from .card  /  class .text-size-14  /  var(--ts-body-font-size)">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Notes <span class="tip">optional</span></div>
+      <textarea id="f-notes" placeholder="e.g. only on GB locale, only visible on mobile, affects all cards on the page"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" onclick="generate()">Generate bug report</button>
+      <button class="btn ghost" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div class="output-wrap" id="output-wrap">
+      <div class="output-label" style="margin-top:16px;">
+        Ready to paste into Jira
+        <span class="copied-msg" id="copied-msg">Copied!</span>
+      </div>
+      <div class="output-box" id="output"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn primary" onclick="copyOutput()">Copy to clipboard</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('pane-' + id).classList.add('active');
+  }
+
+  const propMap = {
+    'Padding': 'padding',
+    'Font size': 'font-size',
+    'Colour': 'color / background-color',
+    'Font weight': 'font-weight',
+    'Border radius': 'border-radius',
+    'Margin': 'margin',
+    'Gap / spacing': 'gap',
+    'Line height': 'line-height'
+  };
+
+  function generate() {
+    const type     = document.getElementById('f-type').value;
+    const page     = document.getElementById('f-page').value.trim()     || '[page not specified]';
+    const element  = document.getElementById('f-element').value.trim()  || '[element not specified]';
+    const expected = document.getElementById('f-expected').value.trim() || '[not specified]';
+    const actual   = document.getElementById('f-actual').value.trim()   || '[not specified]';
+    const source   = document.getElementById('f-source').value.trim();
+    const notes    = document.getElementById('f-notes').value.trim();
+    const prop     = propMap[type] || type.toLowerCase();
+
+    let out = `[Visual QA] ${type} mismatch — ${element}
+
+Summary
+-------
+The ${element.toLowerCase()} on ${page} does not match the design specification.
+
+Details
+-------
+Property:   ${prop}
+Expected:   ${expected}
+Actual:     ${actual}
+Element:    ${element}
+Location:   ${page}`;
+
+    if (source) out += `\nSource:     ${source}`;
+
+    out += `
+
+Steps to reproduce
+------------------
+1. Open ${page}
+2. Right-click the ${element.toLowerCase()} → Inspect
+3. Go to Computed tab, filter by "${prop.split('/')[0].trim()}"
+4. Observed: ${actual} — expected: ${expected}`;
+
+    if (notes) out += `\n\nNotes\n-----\n${notes}`;
+
+    document.getElementById('output').textContent = out;
+    document.getElementById('output-wrap').style.display = 'block';
+  }
+
+  function copyOutput() {
+    const text = document.getElementById('output').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const msg = document.getElementById('copied-msg');
+      msg.style.display = 'inline';
+      setTimeout(() => msg.style.display = 'none', 2000);
+    });
+  }
+
+  function clearAll() {
+    ['f-page','f-element','f-expected','f-actual','f-source','f-notes'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('output-wrap').style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
